@@ -218,6 +218,15 @@ window.APP_PACK_INDEX = {index};
 window.APP_CHAPTER_FILES = {files};
 window.APP_I18N_EN = {en};
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {{
+  // 새 판의 작업자가 이 페이지를 맡으면 한 번만 다시 읽는다(옛 판 화면이 지워진 장 파일을 찾지 않게).
+  // 처음 설치(맡던 작업자가 없음) 때는 다시 읽지 않는다.
+  var hadController = !!navigator.serviceWorker.controller, reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {{
+    if (!hadController) {{ hadController = true; return; }}
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  }});
   window.addEventListener("load", function () {{
     navigator.serviceWorker.register("sw.js").catch(function (e) {{ console.warn("sw", e); }});
   }});

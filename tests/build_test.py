@@ -263,3 +263,84 @@ def test_offline_reload_then_open_lesson(dist):
         finally:
             ctx.close()
             browser.close()
+
+
+class CachingHandler(QuietHandler):
+    """GitHub Pages처럼 모든 파일에 max-age=600"""
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "max-age=600")
+        super().end_headers()
+
+
+def test_redeploy_keeps_old_chapters_and_reloads(tmp_path):
+    # 하위 주소(/Repo/)에 올린 것처럼, 모든 파일에 HTTP 캐시 10분
+    site = tmp_path / "site"
+    out = site / "Repo"
+    built(out)
+    v1_files = window_value(html_of(out), "APP_CHAPTER_FILES")["example-co"]
+    v1_ch2 = json.loads((out / v1_files["ch2.json"]).read_text(encoding="utf-8"))
+    packs = tmp_path / "packs"
+    shutil.copytree(os.path.join(EXAMPLE, "example-co"), packs / "example-co")
+    ch2 = packs / "example-co" / "ch2.json"
+    data = json.loads(ch2.read_text(encoding="utf-8"))
+    data["lessons"][0]["title"] += " (새 판)"
+    ch2.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    index = window_value(html_of(out), "APP_PACK_INDEX")[0]
+    first_ids = [l["id"] for l in index["chapters"][0]["lessons"]]
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(CachingHandler, directory=str(site)))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    url = "http://127.0.0.1:%d/Repo/" % httpd.server_address[1]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        ctx = browser.new_context(viewport={"width": 360, "height": 780}, locale="ko-KR", timezone_id="Asia/Seoul")
+        page = ctx.new_page()
+        page.set_default_timeout(10000)
+        page_errors, navs = [], []
+        page.on("pageerror", lambda e: page_errors.append(str(e)))
+        page.on("framenavigated", lambda f: navs.append(f.url) if f == page.main_frame else None)
+        try:
+            page.goto(url)
+            page.wait_for_selector(".home-screen")
+            page.wait_for_function("!!navigator.serviceWorker.controller")
+            page.wait_for_timeout(500)
+            assert len(navs) == 1  # 처음 설치 때는 다시 읽지 않는다
+            save = page.evaluate(f"JSON.parse(localStorage.getItem({SAVE_KEY!r}))")
+            save["packs"]["example-co"] = {"completed_lessons": first_ids, "current_lesson": None, "review": [],
+                                           "weak_concepts": {}, "seen_updates": {}}
+            page.evaluate(f"s => localStorage.setItem({SAVE_KEY!r}, JSON.stringify(s))", save)
+
+            built(out, packs_dir=packs)  # 새 판을 같은 자리에
+            v2_files = window_value(html_of(out), "APP_CHAPTER_FILES")["example-co"]
+            assert v2_files["ch2.json"] != v1_files["ch2.json"]
+            # 새로 여는 페이지(보통 이동)는 HTTP 캐시의 옛 index.html이 아니라 새 판을 받는다
+            other = ctx.new_page()
+            res = other.goto(url)
+            assert v2_files["ch2.json"] in res.text()
+            other.close()
+            # 열려 있던 페이지는 새 작업자가 켜지면 한 번 다시 읽혀 새 판이 된다
+            with contextlib.suppress(Exception):  # 이미 다시 읽는 중이면 실행 문맥이 사라진다
+                page.evaluate("navigator.serviceWorker.getRegistration().then((r) => r.update())")
+            page.wait_for_function("window.APP_CHAPTER_FILES['example-co']['ch2.json'] === %s"
+                                   % json.dumps(v2_files["ch2.json"]))
+            page.wait_for_selector(".home-screen")
+            page.wait_for_timeout(500)
+            assert len(navs) == 2  # 한 번만
+            # 옛 판의 장 파일(이제 서버에 없음)도 저장본에 남아 있다
+            old = page.evaluate("(u) => fetch(u, { cache: 'no-store' }).then((r) => r.ok ? r.json() : null)",
+                                v1_files["ch2.json"])
+            assert old == v1_ch2
+            # 오프라인에서 바뀐 장(2장)과 그대로인 장(3장) 레슨 열기
+            ctx.set_offline(True)
+            for lid in (index["chapters"][1]["lessons"][0]["id"], index["chapters"][2]["lessons"][0]["id"]):
+                page.reload()
+                page.wait_for_selector(".home-screen")
+                page.locator('[data-lesson="%s"]' % lid).click()
+                page.wait_for_selector(".card-view")
+            assert page_errors == []
+        finally:
+            ctx.close()
+            browser.close()
+            httpd.shutdown()
+            httpd.server_close()

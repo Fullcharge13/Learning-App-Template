@@ -5,7 +5,9 @@
 // - 장 파일(packs/<회사>/<장 이름>-<지문8자>.json): 설치 때 모두 미리 받음(하나가 실패해도 설치는 계속, 처음 열 때 받음).
 //   이름에 내용 지문이 있어 바뀌지 않으므로 저장본 먼저.
 // - 저장본 이름에 판 번호와 내용 지문(index.html + 장 파일 + 아이콘 + manifest)이 들어 있어,
-//   새 판을 올리면 활성화 때 이 앱의 옛 저장본을 지운다. 같은 사이트의 다른 앱 저장본은 건드리지 않는다.
+//   새 판을 올리면 활성화 때 이 앱의 옛 저장본을 지운다(옛 장 파일은 새 저장본으로 옮겨 한 판 더 둔다).
+//   같은 사이트의 다른 앱 저장본은 건드리지 않는다. 새 판이 켜지면 열린 페이지는 한 번 다시 읽힌다(build.py).
+// - 앱 파일은 브라우저 HTTP 캐시를 건너뛰고(no-cache) 서버에 확인한다.
 // - GET이 아닌 요청, 다른 주소의 요청은 건드리지 않는다.
 
 const APP_ID = "__APP_ID__";
@@ -34,10 +36,31 @@ self.addEventListener("install", (event) => {
   })());
 });
 
+// 옛 판에서 넘겨받은 장 파일 표시(한 판만 더 두고, 그다음 판에서는 넘기지 않는다 → 저장본이 끝없이 늘지 않게)
+const CARRIED = "x-app-carried";
+
+// 옛 판 저장본의 장 파일을 새 저장본으로 옮긴다. 이름이 내용 지문이라 섞여도 안전하다.
+// 아직 옛 화면이 열려 있거나 다시 읽기 전 잠깐 동안 옛 이름으로 장을 찾아도 열리게.
+async function carryChapters(cache, oldKey) {
+  const old = await caches.open(oldKey);
+  for (const req of await old.keys()) {
+    if (!CHAPTER_RE.test(new URL(req.url).pathname)) continue;
+    if (await cache.match(req)) continue;
+    const res = await old.match(req);
+    if (!res || res.headers.has(CARRIED)) continue;
+    const headers = new Headers(res.headers);
+    headers.set(CARRIED, "1");
+    await cache.put(req, new Response(await res.blob(), { status: res.status, statusText: res.statusText, headers }));
+  }
+}
+
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
     for (const key of await caches.keys()) {
-      if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+      if (!key.startsWith(PREFIX) || key === CACHE) continue;
+      try { await carryChapters(cache, key); } catch (_) { /* 옮기지 못해도 새 판은 켠다 */ }
+      await caches.delete(key);
     }
     await self.clients.claim();
   })());
@@ -66,7 +89,8 @@ async function fromCache(cache, request) {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   // 받은 것을 저장본에 쓰지 않는다: 저장본은 설치 때만 채운다(새 index.html이 옛 장 파일 목록과 섞이지 않게)
-  const net = fetch(request);
+  // no-cache: 브라우저 HTTP 캐시(GitHub Pages는 10분)에 옛 index.html이 있어도 서버에 확인해 새 판을 놓치지 않게
+  const net = fetch(request, { cache: "no-cache" });
   net.catch(() => {}); // 저장본으로 이미 답한 뒤 늦게 실패해도 경고를 남기지 않게
   let timer;
   const slow = new Promise((resolve) => { timer = setTimeout(resolve, NETWORK_TIMEOUT_MS, "timeout"); });
