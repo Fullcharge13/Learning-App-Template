@@ -63,7 +63,11 @@ Claude reads `CLAUDE.md` (the conversion guide) and works in this order:
 2. Shows the list of materials it read, and names any file it could not read.
 3. Shows **the chapter and lesson plan** → tell it whether it is right.
 4. Writes the lessons into `data/packs/acme/`.
-5. Runs the checker and tests and reports the result (it is done when the checker says `오류 0`, i.e. 0 errors).
+5. Runs the checker, the tests and the build, and reports the result (it is done when the checker says `오류 0`, i.e. 0 errors).
+
+For interview questions about **your own experience or motivation**, the model answer is a **frame**.
+Only facts about the company are filled in; your own story is left as bracketed slots such as `[내 경험: 고객 응대에서 ○○한 일]` ("my experience: something I did in customer support").
+Claude never invents experience, numbers or results, and does not put your career history in the lessons, because the lessons are public. When you practice, fill the slots with what really happened.
 
 Lessons are written in the language of the materials. Claude talks to you in Korean by default; just ask if you prefer English.
 
