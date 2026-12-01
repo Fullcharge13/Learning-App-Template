@@ -19,6 +19,7 @@
 python3 tools/dev.py                      # 미리 보기(빌드 없이) → http://127.0.0.1:8765/
 python3 tools/dev.py --port 9000          # 다른 포트
 python3 tools/dev.py --packs-dir 폴더      # 다른 회사 자료 폴더로
+python3 tools/dev.py --config 설정.json    # 다른 설정 파일로
 
 python3 tools/check_pack.py example-co    # 회사 팩 점검(slug 또는 폴더 경로). 오류가 있으면 종료 코드 1
 npm test                                  # 단위 시험(node --test)
@@ -77,4 +78,4 @@ tests/*_test.py        점검기·빌드·브라우저 시험(pytest)
 - 화면 문구는 한국어가 원문이고 `src/i18n/en.json`에 영어를 둔다. 문구를 더하면 영어도 더한다.
 - `tests/unit/branding.test.js`가 `src/`에 다른 앱 이름이 남지 않았는지 본다.
 - 점검기 규칙(`tools/check_pack.py`)과 앱의 형식 검사(`src/pack/schema.js`)는 같아야 한다. 하나를 바꾸면 둘 다 바꾼다.
-- `tests/build_test.py`와 `tests/browser_test.py`는 `data/packs/`에 예시 회사만 있고 `app.config.json`의 `id`가 `interview-prep`인 상태를 기준으로 한다. 내 회사 팩을 더한 저장소에서는 이 시험 일부가 실패할 수 있다(앱이 잘못된 것은 아님). 회사 팩 확인은 `check_pack.py`, `npm test`, `python3 build.py`로 한다.
+- 시험은 사용자가 고치는 `data/packs/`와 `app.config.json`에 기대지 않는다. 예시 회사 사본은 `tests/fixtures/packs-example/`, 시험용 설정은 `tests/fixtures/app.config.json`에 있다. 회사를 더하거나 앱 이름을 바꿔도 시험은 그대로 통과해야 한다. 예외 하나: `tests/check_pack_test.py`는 `data/packs/`의 회사 팩마다 점검기 오류가 없는지 본다(내용 점검).

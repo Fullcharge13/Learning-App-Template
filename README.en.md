@@ -24,7 +24,7 @@ Turning the materials into lessons is done **in a conversation with Claude (Clau
 
 1. On this repository's page, click the green **Use this template** button → **Create a new repository**.
 2. Pick a name and make it **Public**. (On a free account, GitHub Pages needs a public repository.)
-3. Download (clone) your new repository to your computer. If you are not sure how, ask Claude Code: "Clone this repository to my computer: <repository URL>".
+3. Download (clone) your new repository to your computer. If you are not sure how, ask Claude Code: "Clone this repository to my computer: `<repository URL>`".
 
 ## 2. Add a company's materials
 
