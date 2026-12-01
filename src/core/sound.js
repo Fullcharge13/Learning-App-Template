@@ -1,4 +1,4 @@
-// 작은 Web Audio 합성음 (설계서 6-6). 첫 사용자 손짓에서 AudioContext를 만든다.
+// 작은 Web Audio 합성음. 첫 사용자 손짓에서 AudioContext를 만든다.
 // 사파리 16.4+는 audioSession.type = "ambient"로 아이폰 무음 스위치를 따른다.
 
 const SONGS = {
@@ -12,6 +12,7 @@ const SONGS = {
 
 export function createSound(isOn) {
   let ctx = null;
+  const win = typeof window !== "undefined" ? window : null; // node 시험에서는 window가 없다
   try {
     if (typeof navigator !== "undefined" && navigator.audioSession) navigator.audioSession.type = "ambient";
   } catch { /* 지원 안 함 */ }
@@ -21,15 +22,18 @@ export function createSound(isOn) {
     if (!isOn()) return;
     try {
       if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!win) return;
+        const AC = win.AudioContext || win.webkitAudioContext;
         if (!AC) return;
         ctx = new AC();
       }
       if (ctx.state === "suspended") ctx.resume();
     } catch { ctx = null; }
   }
-  window.addEventListener("pointerdown", unlock, { passive: true });
-  window.addEventListener("keydown", unlock);
+  if (win) {
+    win.addEventListener("pointerdown", unlock, { passive: true });
+    win.addEventListener("keydown", unlock);
+  }
 
   function play(name) {
     if (!isOn()) return;
