@@ -56,13 +56,13 @@ test("levels: levelProgress", () => {
 });
 
 test("levels: levelTitle 5레벨마다", () => {
-  const want = ["새싹", "떡잎", "정원사", "탐험가", "연구원", "마스터"];
+  const want = ["지원자", "준비생", "면접 준비생", "실전 연습생", "답변 장인", "면접 마스터"];
   for (let L = 1; L <= LEVEL_MAX; L++) {
     const tier = Math.floor((L - 1) / 5);
     assert.deepEqual(levelTitle(L), { ko: want[tier], key: `level.title.${tier + 1}` });
   }
-  assert.equal(levelTitle(0).ko, "새싹");
-  assert.equal(levelTitle(99).ko, "마스터");
+  assert.equal(levelTitle(0).ko, "지원자");
+  assert.equal(levelTitle(99).ko, "면접 마스터");
 });
 
 test("levels: 한 레벨 오름 → levelUp, granted 갱신, 원본 그대로", () => {

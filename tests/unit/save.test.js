@@ -303,3 +303,10 @@ test("broken: setItem failure while keeping does not throw", () => {
   assert.deepEqual(r.save, newSave());
   assert.equal(r.broken, null);
 });
+
+test("quests.chest: 새 저장은 false, 옛 저장은 false로 채우고 이상한 값도 false", () => {
+  assert.equal(newSave().quests.chest, false);
+  assert.equal(migrate({ quests: { date: null, ids: [], progress: {}, done: [] } }).quests.chest, false);
+  assert.equal(migrate({ quests: { chest: "yes" } }).quests.chest, false);
+  assert.equal(migrate({ quests: { chest: true } }).quests.chest, true);
+});
