@@ -1,4 +1,4 @@
-// 기기 현지 날짜 (ledger 작업 2 메모: toLocaleDateString을 쓰지 않는다)
+// 기기 현지 날짜 (toLocaleDateString은 쓰지 않는다: 기기·언어에 따라 모양이 달라진다)
 const pad = (n) => String(n).padStart(2, "0");
 
 /** 현지 날짜 "YYYY-MM-DD" */

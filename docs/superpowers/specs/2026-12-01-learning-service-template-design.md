@@ -201,7 +201,7 @@ Learning-Service-Template/
 ### 6-4. 저장
 
 - localStorage 한 칸, 열쇠 이름은 `app.config.json`의 `id`에서 만든다(`<id>.save`). 같은 도메인의 다른 앱과 겹치지 않게.
-- 구조: 공통 칸(XP, 레벨, 연속 기록, 퀘스트, 배지, 설정, 지금 고른 회사) + `packs: { <회사 id>: { completed_lessons, current_lesson, review_queue, weak_concepts, seen_updates } }`.
+- 구조: 공통 칸(XP, 레벨, 연속 기록, 퀘스트, 배지, 설정, 지금 고른 회사) + `packs: { <회사 id>: { completed_lessons, current_lesson, review, weak_concepts, seen_updates } }`.
 - 회사 자료를 지워도(팩 삭제) 다른 회사 진도는 그대로. 없는 회사의 진도 칸은 보관만 하고 화면에 안 보인다.
 - 리아와 파이썬의 저장 보호(망가진 저장 따로 보관, 가져오기 검사)를 그대로 옮긴다.
 - `saveVer`는 1에서 시작한다. 앞으로 형식이 바뀔 때를 위한 판 번호 칸과 이전 함수 자리만 둔다. 기존 앱(리아와 파이썬 등) 저장을 가져오는 기능은 만들지 않는다. (설계자 결정)

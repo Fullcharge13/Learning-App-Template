@@ -1,4 +1,4 @@
-// v0.13.0 영어판 기반: t``(한국어 원문이 열쇠) · tx(데이터 표) · 언어 고르기 · 처음 언어
+// 영어 화면: t``(한국어 원문이 열쇠) · tx(데이터 표) · 언어 고르기 · 처음 언어
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { t, tx, tp, keyOf, lang, setLang, usePack, pickStartLang, deviceLang, normLang, EN_PUBLIC, LANGS, missingKeys } from "../../src/core/i18n.js";
@@ -74,7 +74,7 @@ test("pickStartLang: 공개 뒤 처음 여는 사람은 휴대폰 언어, 쓰던
   assert.equal(pickStartLang(["en-US"], false, false), "ko"); // 공개 전
 });
 
-test("EN_PUBLIC: v0.14.0부터 공개", () => {
+test("EN_PUBLIC: 영어 화면은 공개되어 있다", () => {
   assert.equal(EN_PUBLIC, true);
 });
 
@@ -99,7 +99,7 @@ test("복수형: 영어 값의 {0|day|days}는 그 값이 1이면 앞, 아니면
   assert.equal(tp("unit-day", "일", 2), "일");
 });
 
-test("deviceLang(v0.14.3): 직접 고르지 않았으면 열 때마다 휴대폰 언어, 골랐으면 저장 언어", () => {
+test("deviceLang: 직접 고르지 않았으면 열 때마다 휴대폰 언어, 골랐으면 저장 언어", () => {
   assert.equal(deviceLang({ lang: "ko", langChosen: false }, ["en-US"], true), "en");
   assert.equal(deviceLang({ lang: "en", langChosen: false }, ["ko-KR", "en"], true), "ko");
   assert.equal(deviceLang({ lang: "ko", langChosen: true }, ["en-US"], true), "ko");
