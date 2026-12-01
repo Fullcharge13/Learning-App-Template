@@ -1,14 +1,12 @@
 // 앱 시작과 화면 전환. 저장·회사 목록·장 파일 불러오기를 한곳에서 맡고, 화면 파일에 app 객체를 넘긴다.
 import { loadConfig, saveKey, themeKey } from "./config.js";
 import { localDate } from "./core/today.js";
-import { rollDay } from "./core/rules.js";
 import { t, setLang, usePack, deviceLang, lang } from "./core/i18n.js";
 import { createSound } from "./core/sound.js";
 import { loadEx, store, newPackProgress, pickPack } from "./save/save.js";
 import { createPersist } from "./save/persist.js";
 import { packIndex, loadChapter } from "./pack/packs.js";
-import { ensureQuests } from "./reward/quests.js";
-import { visiblePacks, badgeCtx, chapterUrl, buildDevIndex } from "./appstate.js";
+import { visiblePacks, badgeCtx, chapterUrl, buildDevIndex, startDay } from "./appstate.js";
 import { applyTheme, watchSystem } from "./ui/theme.js";
 import { el, mount, toast } from "./ui/dom.js";
 import * as chooser from "./ui/chooser.js";
@@ -85,7 +83,8 @@ function createApp(cfg, index, loaded) {
       app.show(app.screen || "home");
     },
     replaceSave(next) {
-      app.commit(next);
+      // 가져온 저장도 앱을 열 때처럼 오늘 날짜로 정리한다(옛 날짜의 퀘스트·연속 기록이 남지 않게)
+      app.commit(startDay(next, app.today()));
       setLang(next.settings.lang);
       document.documentElement.lang = lang();
       app.show(app.pack() ? "home" : "chooser");
@@ -131,7 +130,7 @@ async function boot() {
   window.__app = app; // 개발·시험에서 상태를 볼 수 있게
 
   const today = app.today();
-  app.commit(ensureQuests(rollDay(app.save, today).save, today));
+  app.commit(startDay(app.save, today));
   if (loaded.broken) toast(t`저장이 망가져서 새로 시작했어요. 옛 저장은 따로 보관했어요.`, "bad", 8000);
 
   // 앱을 켜 둔 채 날이 바뀌면 연속 기록·퀘스트를 새 날로
@@ -139,7 +138,7 @@ async function boot() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible" || app.today() === day) return;
     day = app.today();
-    app.commit(ensureQuests(rollDay(app.save, day).save, day));
+    app.commit(startDay(app.save, day));
     if (app.screen === "home") app.show("home");
   });
 

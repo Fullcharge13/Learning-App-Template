@@ -12,6 +12,9 @@ import { finishLesson } from "../reward/finish.js";
 import { lessonChapter } from "../appstate.js";
 import { t } from "../core/i18n.js";
 
+// 결과가 뜬 뒤 「계속」을 막아 두는 시간(두 번 누름 막기)
+const NEXT_GUARD_MS = 350;
+
 /** 불러오는 중 / 불러오지 못함 화면 */
 export function waitScreen(root, app, error, retry) {
   mount(root, el("div", { class: "screen wait-screen", "aria-busy": error ? "false" : "true" },
@@ -122,9 +125,16 @@ function run(root, app, pack, lesson) {
         it.explain ? el("p", { class: "result-explain" }, it.explain) : null,
         el("div", { class: "result-actions" },
           sourceButton(pack, it.src),
-          el("button", { type: "button", class: `btn ${ok ? "primary" : "coral"}`, id: "next", onclick: () => { S.flow = answer(S.flow, ok); step(); } }, t`계속`))));
+          el("button", { type: "button", class: `btn ${ok ? "primary" : "coral"}`, id: "next", disabled: true, onclick: () => { S.flow = answer(S.flow, ok); step(); } }, t`계속`))));
     result.hidden = false;
-    result.querySelector("#next").focus({ preventScroll: true });
+    // 「확인」을 빠르게 두 번 누르면 두 번째 누름이 같은 자리에 뜬 「계속」에 닿아 결과를 못 보고 넘어간다.
+    // 결과가 뜬 뒤 잠깐은 「계속」을 막아 둔다
+    const nextBtn = result.querySelector("#next");
+    setTimeout(() => {
+      if (!nextBtn.isConnected) return;
+      nextBtn.disabled = false;
+      nextBtn.focus({ preventScroll: true });
+    }, NEXT_GUARD_MS);
   }
 
   function showSpeak(cur) {

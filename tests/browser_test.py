@@ -334,6 +334,43 @@ def test_wrong_answer_shows_explain_and_source(open_page, two_url):
     assert p.errors == []
 
 
+def test_double_tap_check_keeps_result(open_page, two_url):
+    # 「확인」을 빠르게 두 번 누르면 두 번째 누름이 같은 자리에 뜬 「계속」에 닿는다.
+    # 그래도 결과(정답·해설)는 그대로 보여야 한다
+    p = open_page(two_url)
+    page = p.page
+    page.locator('.pack-card[data-pack="beta-co"]').click()
+    home_ready(page)
+    page.locator("#now-start").click()
+    lesson = load_lesson(TWO, "beta-co", "1-1")
+    page.locator("#next").click()   # 설명 카드 1장
+    idx = int(page.locator(".item-view").get_attribute("data-index"))
+    item = lesson["items"][idx]
+    assert item["type"] in ("choice", "best", "blank", "truefalse")
+    if item["type"] == "truefalse":
+        page.locator(f'.opt.tf[data-value="{"false" if item["answer"] else "true"}"]').click()
+    else:
+        opts = item["chips"] if item["type"] == "blank" else item["options"]
+        page.get_by_role("radio", name=opts[(item["answer"] + 1) % len(opts)], exact=True).click()
+    box = page.locator("#check").bounding_box()
+    x, y = box["x"] + box["width"] - 30, box["y"] + box["height"] / 2
+    page.mouse.dblclick(x, y)
+    res = page.locator(".result")
+    expect(res).to_be_visible()
+    expect(res).to_contain_text(item["explain"])
+    nxt = page.locator("#next").bounding_box()
+    # 두 번째 누름이 정말 「계속」 자리에 닿았는지(시험이 헛돌지 않게)
+    assert nxt["x"] <= x <= nxt["x"] + nxt["width"] and nxt["y"] <= y <= nxt["y"] + nxt["height"], (nxt, x, y)
+    page.wait_for_timeout(500)
+    expect(res).to_be_visible()
+    # 잠시 뒤에는 「계속」을 누를 수 있고, 초점도 「계속」에 있다
+    expect(page.locator("#next")).to_be_enabled()
+    expect(page.locator("#next")).to_be_focused()
+    page.locator("#next").click()
+    expect(res).to_be_hidden()
+    assert p.errors == []
+
+
 def test_pack_text_with_html_is_shown_as_text(open_page, html_url):
     p = open_page(html_url)
     page = p.page

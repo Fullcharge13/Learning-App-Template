@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  visiblePacks, badgeCtx, lessonChapter, reviewChapterIds, pruneQueue, chapterUrl, buildDevIndex, setDailyGoal,
+  visiblePacks, badgeCtx, lessonChapter, reviewChapterIds, pruneQueue, chapterUrl, buildDevIndex, setDailyGoal, startDay,
 } from "../../src/appstate.js";
 import { newSave } from "../../src/save/save.js";
 
@@ -95,4 +95,18 @@ test("setDailyGoal: 오늘 XP가 없으면 바로, 있으면 내일부터(예약
   assert.equal(setDailyGoal(s, 15, "2026-12-01").settings.dailyGoal, 20);
   // 같은 값으로 되돌리면 예약을 지운다
   assert.equal(setDailyGoal(b, 20, "2026-12-01").goal_pending, null);
+});
+
+test("startDay: 하루 시작 정리(연속 기록 끊김 확인 + 오늘 퀘스트). 저장을 가져온 뒤에도 같은 정리를 한다", () => {
+  const old = newSave();
+  old.streak.days = 5;
+  old.streak.lastGoalDate = "2026-11-20";
+  old.quests = { date: "2026-11-20", ids: ["q_xp20"], progress: { q_xp20: 3 }, done: [], chest: false };
+  const out = startDay(old, "2026-12-01");
+  assert.equal(out.quests.date, "2026-12-01");
+  assert.equal(out.quests.ids.length, 3);
+  assert.equal(out.streak.days, 0);
+  assert.equal(old.quests.date, "2026-11-20"); // 입력은 그대로
+  // 오늘 이미 정리된 저장은 퀘스트를 그대로 둔다
+  assert.deepEqual(startDay(out, "2026-12-01").quests, out.quests);
 });
