@@ -97,3 +97,8 @@ test("broken chapter file yields error chapter only", async () => {
   assert.deepEqual(results.map((r) => r.ok), [true, true, false, true, true]);
   assert.match(results[2].error, /깨짐/);
 });
+
+test("loadChapter: 장 id는 숫자·글자 모양이 달라도 같으면 찾는다", async () => {
+  const r = await loadChapter(fetchFrom(files), idxPack, "2");
+  assert.equal(r.ok, true);
+});

@@ -84,7 +84,7 @@ export function makePackIndex(rawPacks) {
  */
 export async function loadChapter(fetchJson, pack, chapterId) {
   try {
-    const entry = ((pack && pack.chapters) || []).find((c) => c.id === chapterId);
+    const entry = ((pack && pack.chapters) || []).find((c) => String(c.id) === String(chapterId));
     if (!entry) return { ok: false, error: `없는 장이에요: ${String(chapterId)}` };
     const data = await fetchJson(entry.file);
     if (!isObj(data) || !Array.isArray(data.lessons)) return { ok: false, error: `${entry.file} 모양이 맞지 않아요` };

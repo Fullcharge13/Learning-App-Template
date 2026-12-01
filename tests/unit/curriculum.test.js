@@ -73,3 +73,23 @@ test("nextLesson: 앞 장의 다음 레슨이 먼저, 모두 끝나면 null", ()
   assert.equal(nextLesson(chapters, all), null);
   assert.equal(nextLesson([], []), null);
 });
+
+test("1장이 레슨 없는 빈 장이면 다른 장을 열지 않는다", () => {
+  const ch = [{ id: 1, title: "빈", lessons: [] }, { id: 2, title: "둘", lessons: [L("2-1")] }];
+  assert.equal(status(curriculum({ chapters: ch, completed: [], currentId: null }))["2-1"], "locked");
+  assert.equal(nextLesson(ch, []), null);
+});
+
+test("1장(id 1)이 없으면 첫 장만 순서대로, 나머지는 잠김", () => {
+  const ch = [{ id: 2, title: "둘", lessons: [L("2-1"), L("2-2")] }, { id: 3, title: "셋", lessons: [L("3-1")] }];
+  let s = status(curriculum({ chapters: ch, completed: [], currentId: null }));
+  assert.deepEqual([s["2-1"], s["2-2"], s["3-1"]], ["open", "locked", "locked"]);
+  s = status(curriculum({ chapters: ch, completed: ["2-1", "2-2"], currentId: null }));
+  assert.equal(s["3-1"], "locked");
+  assert.equal(nextLesson(ch, []), "2-1");
+});
+
+test("끝내지 않은 레슨은 updated가 있어도 isNew가 아니다", () => {
+  const ch = [{ id: 1, title: "하나", lessons: [{ ...L("1-1"), updated: "2026-12-01" }] }];
+  assert.equal(curriculum({ chapters: ch, completed: [], currentId: null })[0].lessons[0].isNew, false);
+});

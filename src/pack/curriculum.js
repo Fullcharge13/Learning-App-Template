@@ -9,7 +9,10 @@ const lessonsOf = (c) => (c && Array.isArray(c.lessons) ? c.lessons : []);
 /** 레슨 id마다 "done" | "open" | "locked" (current는 curriculum이 얹는다) */
 function openMap(chapters, doneSet) {
   const list = Array.isArray(chapters) ? chapters : [];
-  const firstDone = lessonsOf(list[0]).every((l) => doneSet.has(l.id));
+  // 1장(id 1)이 있고, 레슨이 하나 이상이며, 모두 끝나야 다른 장이 열린다. 빈 장·없는 장이 문을 열어 주지 않는다
+  const gate = list.find((c) => c && String(c.id) === "1");
+  const gateLessons = lessonsOf(gate);
+  const firstDone = gateLessons.length > 0 && gateLessons.every((l) => doneSet.has(l.id));
   const state = new Map();
   list.forEach((c, ci) => {
     lessonsOf(c).forEach((l, i) => {
