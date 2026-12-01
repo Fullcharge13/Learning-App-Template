@@ -65,7 +65,7 @@ docs/develop.md
 
 ---
 
-### 작업 1: 저장소 뼈대와 공통 순수 부품
+### Task 1: 저장소 뼈대와 공통 순수 부품
 
 **파일:**
 - 생성: `package.json`, `requirements-dev.txt`, `.gitignore`, `app.config.json`, `src/config.js`, `src/core/{today,rules,levels,shuffle,josa,i18n,sound}.js`
@@ -90,7 +90,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.** `npm install && npm test` → 모두 통과
 - [ ] **5단계: 커밋** `chore: 저장소 뼈대와 공통 부품`
 
-### 작업 2: 팩 형식, 점검기, 예시 회사
+### Task 2: 팩 형식, 점검기, 예시 회사
 
 **파일:**
 - 생성: `src/pack/schema.js`, `tools/check_pack.py`, `data/packs/example-co/{pack.json,ch1.json…ch5.json}`
@@ -110,7 +110,7 @@ docs/develop.md
 - [ ] **5단계: 통과 확인.** 시험 모두 통과, `python3 tools/check_pack.py example-co` → `오류 0`
 - [ ] **6단계: 커밋** `feat: 팩 형식·점검기·예시 회사`
 
-### 작업 3: 회사별 저장
+### Task 3: 회사별 저장
 
 **파일:**
 - 생성: `src/save/{save,persist,importsave}.js` (RP에서 옮겨 다듬음)
@@ -138,7 +138,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.** `npm test`
 - [ ] **5단계: 커밋** `feat: 회사별 진도 저장`
 
-### 작업 4: 레슨 흐름과 말해 보기 단계
+### Task 4: 레슨 흐름과 말해 보기 단계
 
 **파일:**
 - 생성: `src/lesson/lessonflow.js`, `src/lesson/session.js`
@@ -159,7 +159,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.**
 - [ ] **5단계: 커밋** `feat: 레슨 흐름과 말해 보기 단계`
 
-### 작업 5: 복습 목록
+### Task 5: 복습 목록
 
 **파일:**
 - 생성: `src/lesson/review.js`
@@ -180,7 +180,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.**
 - [ ] **5단계: 커밋** `feat: 말해 보기 복습 목록`
 
-### 작업 6: 팩 불러오기, 장 단위 잠금, 새 내용 점
+### Task 6: 팩 불러오기, 장 단위 잠금, 새 내용 점
 
 **파일:**
 - 생성: `src/pack/{packs,curriculum,newcontent}.js`
@@ -201,7 +201,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.**
 - [ ] **5단계: 커밋** `feat: 팩 불러오기와 장 단위 잠금`
 
-### 작업 7: 보상 (레슨 끝 처리, 퀘스트, 배지)
+### Task 7: 보상 (레슨 끝 처리, 퀘스트, 배지)
 
 **파일:**
 - 생성: `src/reward/{finish,quests,badges}.js`
@@ -221,7 +221,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.**
 - [ ] **5단계: 커밋** `feat: 레슨 보상·퀘스트·배지`
 
-### 작업 8: 화면
+### Task 8: 화면
 
 **파일:**
 - 생성: `src/app.js`, `src/index.html`, `src/style.css`, `src/i18n/en.json`, `src/ui/{dom,nav,chooser,home,lesson,items,speak,sourceview,review,done,settings,installsheet,theme}.js`, `tools/dev.py`
@@ -251,7 +251,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.** 브라우저 시험과 `npm test` 모두 통과. 홈·레슨·말해 보기 앞뒤·설정 화면 캡처를 `docs/img/`에 저장
 - [ ] **5단계: 커밋** `feat: 학습 화면`
 
-### 작업 9: 빌드, 오프라인, 예시 회사 자동 제외
+### Task 9: 빌드, 오프라인, 예시 회사 자동 제외
 
 **파일:**
 - 생성: `build.py`, `sw.js`, `tools/icon.py`, `manifest.webmanifest`(빌드가 채움)
@@ -273,7 +273,7 @@ docs/develop.md
 - [ ] **4단계: 통과 확인.**
 - [ ] **5단계: 커밋** `feat: 빌드와 오프라인`
 
-### 작업 10: 변환 안내서와 문서, 처음 보는 사람 점검
+### Task 10: 변환 안내서와 문서, 처음 보는 사람 점검
 
 **파일:**
 - 생성: `CLAUDE.md`, `README.md`, `README.en.md`, `docs/develop.md`, `LICENSE`(MIT), `inbox/README.md`(폴더 설명만 git에 올림, 나머지는 `.gitignore`)
