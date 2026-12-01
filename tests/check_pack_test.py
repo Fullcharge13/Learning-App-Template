@@ -205,5 +205,20 @@ def test_cli_exit_codes_and_output(tmp_path):
 
 
 def test_example_company_passes():
-    r = cp.check_pack("example-co")
+    # 고정된 시험용 사본(사용자가 data/packs/example-co를 지워도 그대로)
+    r = cp.check_pack(os.path.join(ROOT, "tests", "fixtures", "packs-example", "example-co"))
     assert r.errors == [] and r.warnings == []
+
+
+def _real_packs():
+    d = os.path.join(ROOT, "data", "packs")
+    if not os.path.isdir(d):
+        return []
+    return sorted(x for x in os.listdir(d) if os.path.isfile(os.path.join(d, x, "pack.json")))
+
+
+# 엔진 시험이 아니라 내용 점검: data/packs의 회사 팩은 모두 오류가 없어야 한다(경고는 괜찮음)
+@pytest.mark.parametrize("slug", _real_packs())
+def test_real_packs_have_no_errors(slug):
+    r = cp.check_pack(os.path.join(ROOT, "data", "packs", slug))
+    assert r.errors == [], "\n".join(r.errors)

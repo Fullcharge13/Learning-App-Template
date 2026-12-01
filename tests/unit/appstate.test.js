@@ -6,7 +6,8 @@ import {
 } from "../../src/appstate.js";
 import { newSave } from "../../src/save/save.js";
 
-const dir = new URL("../../data/packs/example-co/", import.meta.url);
+// 사용자가 고치는 data/packs 대신 고정된 시험용 사본
+const dir = new URL("../fixtures/packs-example/example-co/", import.meta.url);
 const readJson = (f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"));
 
 const pack = (id, example = false, chapters = null) => ({

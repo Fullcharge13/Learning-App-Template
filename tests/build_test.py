@@ -21,16 +21,16 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 BUILD = os.path.join(ROOT, "build.py")
-EXAMPLE = os.path.join(ROOT, "data", "packs")
+# 시험은 사용자가 고치는 data/packs·app.config.json 대신 고정된 시험용 사본을 쓴다
+EXAMPLE = os.path.join(ROOT, "tests", "fixtures", "packs-example")
 TWO = os.path.join(ROOT, "tests", "fixtures", "packs-two")
-CONFIG = os.path.join(ROOT, "app.config.json")
-SAVE_KEY = "interview-prep.save"
+CONFIG = os.path.join(ROOT, "tests", "fixtures", "app.config.json")
+with open(CONFIG, encoding="utf-8") as _f:
+    SAVE_KEY = json.load(_f)["id"] + ".save"
 
 
-def run_build(out, packs_dir=EXAMPLE, config=None):
-    cmd = [sys.executable, BUILD, "--out", str(out), "--packs-dir", str(packs_dir)]
-    if config:
-        cmd += ["--config", str(config)]
+def run_build(out, packs_dir=EXAMPLE, config=CONFIG):
+    cmd = [sys.executable, BUILD, "--out", str(out), "--packs-dir", str(packs_dir), "--config", str(config)]
     return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
 
 

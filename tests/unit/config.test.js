@@ -32,10 +32,21 @@ test("saveKey·themeKey", () => {
   assert.equal(themeKey(loadConfig({ id: "prep" })), "prep.theme");
 });
 
-test("app.config.json은 그대로 읽힌다", () => {
+test("loadConfig: 칸을 그대로 옮긴다", () => {
+  const c = loadConfig({ id: "my-app", name: " 내 앱 ", tagline: "소개", color: "#E8590C", iconText: "내", lang: "en", keepExample: true });
+  assert.equal(c.id, "my-app");
+  assert.equal(c.name, "내 앱");
+  assert.equal(c.tagline, "소개");
+  assert.equal(c.color, "#E8590C");
+  assert.equal(c.iconText, "내");
+  assert.equal(c.lang, "en");
+  assert.equal(c.keepExample, true);
+});
+
+// 사용자가 이름·색·아이콘을 바꿔도 통과해야 한다: 읽히는지와 id 모양만 본다
+test("app.config.json은 읽히고 id 모양이 맞다", () => {
   const raw = JSON.parse(readFileSync(new URL("../../app.config.json", import.meta.url), "utf8"));
-  const c = loadConfig(raw);
-  assert.equal(c.id, "interview-prep");
-  assert.equal(c.name, "면접 준비 노트");
-  assert.equal(c.iconText, "면");
+  assert.equal(typeof raw, "object");
+  assert.match(raw.id, /^[a-z0-9-]{2,40}$/);
+  assert.equal(loadConfig(raw).id, raw.id);
 });

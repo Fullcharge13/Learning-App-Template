@@ -2,7 +2,8 @@
 
 실행: python3 -m pytest tests/browser_test.py -q
 - 기본 화면 크기 360×780(가장 좁은 휴대폰). 캡처 시험만 iPhone 기기 설정.
-- 시험용 회사 자료: tests/fixtures/packs-two(가상 회사 둘), tests/fixtures/packs-html(HTML 기호가 든 팩)
+- 시험용 회사 자료: tests/fixtures/packs-example(예시 회사 사본), packs-two(가상 회사 둘), packs-html(HTML 기호가 든 팩)
+- 설정: tests/fixtures/app.config.json (사용자가 app.config.json을 고쳐도 시험은 그대로)
 - 캡처: docs/img/home.png, lesson.png, speak-front.png, speak-back.png, settings.png
 """
 import contextlib
@@ -18,11 +19,14 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-EXAMPLE = os.path.join(ROOT, "data", "packs")
+# 시험은 사용자가 고치는 data/packs·app.config.json 대신 고정된 시험용 사본을 쓴다
+EXAMPLE = os.path.join(ROOT, "tests", "fixtures", "packs-example")
+CONFIG = os.path.join(ROOT, "tests", "fixtures", "app.config.json")
 TWO = os.path.join(ROOT, "tests", "fixtures", "packs-two")
 HTML = os.path.join(ROOT, "tests", "fixtures", "packs-html")
 IMG = os.path.join(ROOT, "docs", "img")
-SAVE_KEY = "interview-prep.save"
+with open(CONFIG, encoding="utf-8") as _f:
+    SAVE_KEY = json.load(_f)["id"] + ".save"
 KST = dt.timezone(dt.timedelta(hours=9))
 DAY1 = dt.datetime(2026, 12, 1, 10, 0, tzinfo=KST)
 DAY2 = dt.datetime(2026, 12, 2, 10, 0, tzinfo=KST)
@@ -47,7 +51,7 @@ def free_port():
 @contextlib.contextmanager
 def dev_server(packs_dir):
     port = free_port()
-    proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "tools", "dev.py"), "--port", str(port), "--packs-dir", packs_dir],
+    proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "tools", "dev.py"), "--port", str(port), "--packs-dir", packs_dir, "--config", CONFIG],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     try:
         line = proc.stdout.readline().strip()

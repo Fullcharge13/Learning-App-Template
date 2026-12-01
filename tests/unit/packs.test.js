@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { makePackIndex, packIndex, loadChapter } from "../../src/pack/packs.js";
 
-const dir = new URL("../../data/packs/example-co/", import.meta.url);
+// 사용자가 고치는 data/packs 대신 고정된 시험용 사본
+const dir = new URL("../fixtures/packs-example/example-co/", import.meta.url);
 const readJson = (f) => JSON.parse(readFileSync(new URL(f, dir), "utf8"));
 const pack = readJson("pack.json");
 const chapters = pack.chapters.map((c) => readJson(c.file));
