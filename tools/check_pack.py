@@ -131,6 +131,9 @@ def _load(path, errors, label):
     except (json.JSONDecodeError, UnicodeDecodeError) as e:
         errors.append(f"[{label}] JSON 형식 오류: {e}")
         return None
+    except OSError as e:
+        errors.append(f"[{label}] 파일을 읽을 수 없어요: {e.strerror or e}")
+        return None
 
 
 def _lesson_errors(lesson, source_ids):
@@ -208,7 +211,16 @@ def check_pack(path):
     chapters = pack.get("chapters")
     listed = set()
     seen_lessons = {}
-    for ch in chapters if isinstance(chapters, list) else []:
+    # 앱은 1장을 끝내야 다른 장을 연다. 번호가 1..N이 아니면 뒤 장이 영영 잠긴다
+    chapter_list = chapters if isinstance(chapters, list) else []
+    ids = [ch.get("id") if isinstance(ch, dict) else None for ch in chapter_list]
+    if chapter_list and not (all(_is_int(i) for i in ids) and ids == list(range(1, len(ids) + 1))):
+        shown = ", ".join(json.dumps(i, ensure_ascii=False) for i in ids)
+        rep.errors.append(f"[pack.json] 장 번호(id)는 1부터 빈틈없이 차례로 된 정수여야 해요 (지금: {shown})")
+    for n, ch in enumerate(chapter_list, 1):
+        if isinstance(ch, dict) and not _str(ch.get("title")):
+            rep.errors.append(f"[pack.json] chapters {n}번째 항목에 장 제목(title)이 없어요")
+    for ch in chapter_list:
         if not isinstance(ch, dict) or not _str(ch.get("file")):
             rep.errors.append("[pack.json] chapters의 각 항목에는 file이 있어야 해요")
             continue
@@ -224,6 +236,8 @@ def check_pack(path):
             continue
         if data.get("id") != ch.get("id"):
             rep.errors.append(f"[{fname}] 장 id가 pack.json과 달라요")
+        if not _str(data.get("title")):
+            rep.errors.append(f"[{fname}] 장 제목(title)이 없어요")
         speak_count = 0
         for n, lesson in enumerate(data["lessons"], 1):
             if not isinstance(lesson, dict):

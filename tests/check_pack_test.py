@@ -160,6 +160,72 @@ def test_chapter_file_mismatch(tmp_path):
     assert "장 파일" in errs(p2)
 
 
+def _two_chapter_pack(tmp_path, chapters, files):
+    """장 두 개짜리 팩. chapters는 pack.json 목록, files는 {파일 이름: 장 내용}."""
+    p = write_pack(tmp_path, pack_over={"chapters": chapters})
+    os.remove(os.path.join(p, "ch1.json"))
+    for fname, ch in files.items():
+        with open(os.path.join(p, fname), "w", encoding="utf-8") as f:
+            json.dump(ch, f, ensure_ascii=False)
+    return p
+
+
+def _ch(cid, title="장", lid=None):
+    return {"id": cid, "title": title, "lessons": [good_lesson(lid or f"{cid}-1")]}
+
+
+def test_two_good_chapters_pass(tmp_path):
+    p = _two_chapter_pack(
+        tmp_path,
+        [{"id": 1, "title": "1장", "file": "ch1.json"}, {"id": 2, "title": "2장", "file": "ch2.json"}],
+        {"ch1.json": _ch(1), "ch2.json": _ch(2)})
+    assert errs(p) == ""
+
+
+def test_chapter_title_required_in_pack_json(tmp_path):
+    # 앱은 제목 없는 장을 조용히 빼므로 점검기가 막아야 한다
+    p = write_pack(tmp_path, pack_over={"chapters": [{"id": 1, "file": "ch1.json"}]})
+    assert "장 제목" in errs(p)
+    t2 = tmp_path / "b"; t2.mkdir()
+    p2 = write_pack(t2, pack_over={"chapters": [{"id": 1, "title": " ", "file": "ch1.json"}]})
+    assert "장 제목" in errs(p2)
+
+
+def test_chapter_title_required_in_chapter_file(tmp_path):
+    p = write_pack(tmp_path)
+    with open(os.path.join(p, "ch1.json"), "w", encoding="utf-8") as f:
+        json.dump({"id": 1, "lessons": [good_lesson()]}, f, ensure_ascii=False)
+    assert "[ch1.json] 장 제목" in errs(p)
+
+
+def test_chapter_ids_must_be_1_to_n_in_order(tmp_path):
+    # 1장이 없으면(또는 번호가 비면) 뒤의 장이 영영 잠긴다
+    cases = [
+        [2, 3],          # 1부터 시작하지 않음
+        [1, 3],          # 빈 번호
+        [2, 1],          # 순서가 뒤바뀜
+        ["1", "2"],      # 글자 번호
+        [None, None],    # 번호 없음
+        [1, 1],          # 중복
+    ]
+    for n, ids in enumerate(cases):
+        d = tmp_path / f"c{n}"; d.mkdir()
+        p = _two_chapter_pack(
+            d,
+            [{"id": ids[0], "title": "가", "file": "ch1.json"}, {"id": ids[1], "title": "나", "file": "ch2.json"}],
+            {"ch1.json": _ch(ids[0], lid="a-1"), "ch2.json": _ch(ids[1], lid="b-1")})
+        assert "장 번호" in errs(p), ids
+
+
+def test_load_os_error_is_reported(tmp_path):
+    # 장 파일 자리에 폴더가 있으면(읽을 수 없는 파일) 오류 줄로 알린다
+    p = write_pack(tmp_path)
+    os.remove(os.path.join(p, "ch1.json"))
+    os.mkdir(os.path.join(p, "ch1.json"))
+    e = errs(p)
+    assert "[ch1.json]" in e and "읽을 수 없어요" in e
+
+
 def test_pack_id_must_match_folder(tmp_path):
     assert "id" in errs(write_pack(tmp_path, pack_over={"id": "other"}))
 
